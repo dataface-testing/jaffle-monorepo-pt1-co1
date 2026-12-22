@@ -1,0 +1,97 @@
+title: "Jaffle Games portfolio performance"
+width: 960
+source: portfolio
+
+queries:
+  portfolio_monthly:
+    sql: |
+      SELECT
+        activity_month,
+        studio_net_revenue_usd,
+        monthly_active_players
+      FROM portfolio_monthly
+      ORDER BY activity_month
+
+  title_monthly:
+    sql: |
+      SELECT
+        activity_month,
+        title_name,
+        studio_net_revenue_usd
+      FROM title_monthly
+      ORDER BY activity_month, title_name
+
+  title_latest_complete_month:
+    sql: |
+      SELECT
+        title_name,
+        studio_net_revenue_usd
+      FROM title_monthly
+      WHERE activity_month = (
+        SELECT MAX(activity_month)
+        FROM title_monthly
+        WHERE activity_month < (
+          SELECT MAX(activity_month) FROM title_monthly
+        )
+      )
+      ORDER BY studio_net_revenue_usd DESC
+
+charts:
+  studio_revenue_trend:
+    query: portfolio_monthly
+    type: line
+    title: "Studio net revenue"
+    subtitle: "Monthly revenue after storefront fees"
+    x: activity_month
+    y: studio_net_revenue_usd
+    style:
+      axis_y:
+        labels:
+          format: currency_whole
+
+  active_players_trend:
+    query: portfolio_monthly
+    type: line
+    title: "Monthly active players"
+    x: activity_month
+    y: monthly_active_players
+    style:
+      axis_y:
+        labels:
+          format: integer
+
+  title_revenue_trend:
+    query: title_monthly
+    type: line
+    title: "Studio net revenue by title"
+    subtitle: "Monthly revenue after storefront fees"
+    x: activity_month
+    y: studio_net_revenue_usd
+    color: title_name
+    style:
+      axis_y:
+        labels:
+          format: currency_whole
+
+  title_revenue_latest:
+    query: title_latest_complete_month
+    type: bar
+    title: "Revenue by title"
+    subtitle: "Latest complete month in the data"
+    x: title_name
+    y: studio_net_revenue_usd
+    style:
+      axis_y:
+        labels:
+          format: currency_whole
+
+rows:
+  - text: |
+      Portfolio trends across the available history. The data runs from August 2025
+      through August 5, 2026, so August 2026 is partial. The title comparison uses
+      the latest complete month in the data.
+  - cols:
+      - studio_revenue_trend
+      - active_players_trend
+  - title_revenue_trend
+  - title_revenue_latest
